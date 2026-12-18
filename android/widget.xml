@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:background="#ed121e25" android:padding="8dp" android:gravity="center_vertical">
+<TextView android:id="@+id/song" android:text="KingMusic" android:textColor="#60e6c1" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+<TextView android:id="@+id/prev" android:text="上首" android:textColor="#ffffff" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:layout_width="48dp" android:layout_weight="0" android:layout_height="match_parent"/>
+<TextView android:id="@+id/play" android:text="播放" android:textColor="#60e6c1" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:layout_width="48dp" android:layout_weight="0" android:layout_height="match_parent"/>
+<TextView android:id="@+id/next" android:text="下首" android:textColor="#ffffff" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:layout_width="48dp" android:layout_weight="0" android:layout_height="match_parent"/>
+</LinearLayout>

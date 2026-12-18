@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.kingmusic.player" android:versionCode="4" android:versionName="0.4.0">
+<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<application android:usesCleartextTraffic="false" android:allowBackup="false" android:label="KingMusic" android:icon="@drawable/logo" android:theme="@android:style/Theme.Material.NoActionBar">
+<activity android:name=".Home" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+<activity android:name=".Sync" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize|stateHidden"/>
+<activity android:name=".Studio" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden"/>
+<receiver android:name=".Widget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/provider"/></receiver>
+<service android:name=".Player" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+</application></manifest>
