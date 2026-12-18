@@ -6,11 +6,11 @@ KingMusic 中由项目权利人有权授权的原创代码采用 **GNU Affero Ge
 
 第三方代码和素材保留各自的版权声明及许可。项目许可不授予歌曲、歌词、封面或第三方服务的使用权。
 
-## 公开发布前待核对
+## 第三方的使用条件与许可范围
 
-- [Any Listen 的许可文件](vendor/any-listen/LICENSE) 标明了额外的非商用条件。需要核实适用条款与组合分发的兼容性，必要时取得书面许可或替换相关实现。
-- [Otter Music 的来源说明](vendor/otter-music/LICENSE) 记录了 MIT 声明及非商业用途说明。发布前须澄清授权范围或替换相关部分。
-- 为每份公开分发的安装包准备对应版本的完整源码、构建脚本、许可证和第三方声明。若通过网络提供修改版供用户交互，按许可证第 13 条提供获取对应源码的入口。
+- [Any Listen 的许可文件](vendor/any-listen/LICENSE) 标明了额外的非商用条件。[上游条款](https://github.com/any-listen/any-listen/blob/main/LICENSE)要求商业使用事先获得原作者书面许可。
+- [Otter Music 的来源说明](vendor/otter-music/LICENSE) 记录了 MIT 声明及非商业用途说明。[上游 README](https://github.com/DJChanahCJD/otter-music#免责声明) 同时列出 MIT 和禁止商用的声明。商用前请向原作者核实。
+- KingMusic 的原创代码许可不代替第三方授权。上述额外条件与组合分发的兼容性尚未获得独立法律审查。[v0.4.0 源码与构建脚本](https://github.com/kingbaiya/KingMusic/tree/v0.4.0) 对应同版本的安装包。若通过网络提供修改版供用户交互，按许可证第 13 条提供获取对应源码的入口。
 
 ## 网页版组件与参考项目
 

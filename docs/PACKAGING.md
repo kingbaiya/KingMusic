@@ -1,4 +1,4 @@
-# KingMusic 本机预览版
+# KingMusic 安装与使用
 
 ## 获取安装包
 
@@ -26,11 +26,11 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\KingMusic-Setup-x64.exe, .\KingMus
 
 ## 拷贝到另一台 Windows 电脑
 
-完整解压 release/KingMusic-Windows-x64.zip 到可写文件夹。保留 portable.flag，运行 KingMusic.exe。需要 x64 Windows、.NET Framework 4.6.2 或更高版本及 Microsoft Edge WebView2 运行时。预览包未经 Authenticode 签名。
+完整解压 release/KingMusic-Windows-x64.zip 到可写文件夹。保留 portable.flag，运行 KingMusic.exe。需要 x64 Windows、.NET Framework 4.6.2 或更高版本及 Microsoft Edge WebView2 运行时。Windows 安装文件未经 Authenticode 签名。
 
-便携版使用自己的 Music 和 Project/data，网页只监听本机 17323。局域网同步默认关闭，需单独开启。退出前请等下载完成。新包不包含原曲库、平台凭据、播放历史或已安装的平台客户端。浏览器配置位于当前 Windows 用户的 LocalAppData/KingMusic 目录中，按程序路径隔离。程序迁移后可能需要重新配置。发布到公网或分发给他人前还需复核所有依赖的再分发条款。
+便携版使用自己的 Music 和 Project/data，网页只监听本机 17323。局域网同步默认关闭，需单独开启。退出前请等下载完成。新包不包含原曲库、平台凭据、播放历史或已安装的平台客户端。浏览器配置位于当前 Windows 用户的 LocalAppData/KingMusic 目录中，按程序路径隔离。程序迁移后可能需要重新配置。再分发时请核对[第三方许可说明](../OPEN_SOURCE.md)。
 
-## 安卓预览
+## Android 安装与使用
 
 将 release/KingMusic-Android.apk 复制到 Android 8.0 及以上设备安装。点击导入，可以多选手机文件，通过系统文件授权保留歌曲引用。移动、删除文件或撤回授权后可能需要重新导入。本地搜索使用文件名，解码能力取决于设备。0.4.0 可用相同包名和预览证书直接覆盖安装。不要先卸载，以免清除手机数据。
 

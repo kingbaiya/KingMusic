@@ -7,7 +7,7 @@ KingMusic 是一个个人音乐库和播放器。网页版在本机运行，Wind
 - 搜索多个音乐平台，按需连接网易云音乐。在线播放、下载和账号功能受平台授权、地区和接口可用性影响。
 - 通过临时配对同步两端曲库。配对步骤和传输范围见[使用与打包说明](docs/PACKAGING.md)。
 
-## 下载 · v0.4.0 预览版
+## 下载 · v0.4.0 正式版
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
@@ -18,9 +18,9 @@ KingMusic 是一个个人音乐库和播放器。网页版在本机运行，Wind
 
 [版本说明与全部文件](https://github.com/kingbaiya/KingMusic/releases/tag/v0.4.0) · [SHA-256 校验清单](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/SHA256SUMS.txt) · [所有版本](https://github.com/kingbaiya/KingMusic/releases)
 
-仓库为私有。请先在下载设备的浏览器中登录有访问权限的 GitHub 账号。若链接显示 404，请检查登录账号和仓库权限。
+安装包可直接下载。v0.4.0 正式版沿用同版本预览版的安装文件，已安装该版本的用户无需重装。
 
-Windows 需要 .NET Framework 4.6.2 或更高版本及 Microsoft Edge WebView2 运行时。预览版未做 Windows 代码签名。安装版与便携版各自使用独立曲库，请勿覆盖开发目录。包内不包含个人音乐、账号和数据库。
+Windows 需要 .NET Framework 4.6.2 或更高版本及 Microsoft Edge WebView2 运行时。本版未做 Windows 代码签名。安装版与便携版各自使用独立曲库，请勿覆盖开发目录。包内不包含个人音乐、账号和数据库。
 
 ## 从源码启动网页版
 
@@ -67,4 +67,4 @@ npm.cmd test
 
 ## 许可
 
-项目原创代码采用 [AGPL-3.0-only](LICENSE)。第三方代码和素材各自保留原许可。公开分发前请先核对[第三方声明与待核对事项](OPEN_SOURCE.md)，特别是 Any Listen 与 Otter Music 的授权范围。
+项目原创代码采用 [AGPL-3.0-only](LICENSE)。第三方代码和素材各自保留原许可。本项目供个人非商业使用。Any Listen 和 Otter Music 的上游声明涉及商用限制，详见[第三方许可说明](OPEN_SOURCE.md)。请仅使用有权访问和保存的音乐、歌词及封面。
