@@ -3,43 +3,43 @@ import {
   startGuard,
   openDatabase,
   beforeUpgrade,
-} from './database-guard.mjs';
-import { discoverExtra, serveEpisode } from './discovery-extra.mjs';
-import { personalStore } from './personal-store.mjs';
-import { historyApi } from './history-api.mjs';
-import { measureAudio, libraryTools } from './library-tools.mjs';
-import { createPublicCache } from './public-cache.mjs';
+} from './src/server/storage/database-guard.mjs';
+import { discoverExtra, serveEpisode } from './src/server/sources/discovery-extra.mjs';
+import { personalStore } from './src/server/storage/personal-store.mjs';
+import { historyApi } from './src/server/storage/history-api.mjs';
+import { measureAudio, libraryTools } from './src/server/library/library-tools.mjs';
+import { createPublicCache } from './src/server/storage/public-cache.mjs';
 import PQueue from 'p-queue';
-import { coverSample } from './cover-sample.mjs';
-import { accountPlayer } from './netease-account.mjs';
-import { validDraft } from './word-studio.mjs';
-import { createTimings, localTiming, parseTiming } from './word-lyrics.mjs';
+import { coverSample } from './src/server/library/cover-sample.mjs';
+import { accountPlayer } from './src/server/accounts/netease-account.mjs';
+import { validDraft } from './src/shared/lyrics/word-studio.mjs';
+import { createTimings, localTiming, parseTiming } from './src/server/library/word-lyrics.mjs';
 const timings = createTimings();
-import { createAudit } from './lx-audit.mjs';
-import { createLXPlugins, lxSamples } from './lx-plugins.mjs';
-import { isLX, platformOf } from './lx-routes.mjs';
-import { createRoutePool } from './route-pool.mjs';
-import { createHealth, inspect } from './source-health.mjs';
-import { jobService } from './job-service.mjs';
-import { createDownloads } from './music-download.mjs';
-import { createImporter } from './playlist-import.mjs';
-import { changeCollection } from './collections.mjs';
-import { createQQPlayer } from './qq-player.mjs';
+import { createAudit } from './src/server/lx/lx-audit.mjs';
+import { createLXPlugins, lxSamples } from './src/server/lx/lx-plugins.mjs';
+import { isLX, platformOf } from './src/shared/sources/lx-routes.mjs';
+import { createRoutePool } from './src/server/sources/route-pool.mjs';
+import { createHealth, inspect } from './src/server/sources/source-health.mjs';
+import { jobService } from './src/server/downloads/job-service.mjs';
+import { createDownloads } from './src/server/downloads/music-download.mjs';
+import { createImporter } from './src/server/library/playlist-import.mjs';
+import { changeCollection } from './src/shared/library/collections.mjs';
+import { createQQPlayer } from './src/server/sources/qq-player.mjs';
 const qqPlayer = createQQPlayer();
-import { createAccounts } from './accounts.mjs';
+import { createAccounts } from './src/server/accounts/accounts.mjs';
 const accounts = createAccounts();
 const importList = createImporter({ accounts });
-import { sourceService } from './source-service.mjs';
-import { parseTrackRef } from './source-spec.mjs';
-import { createStreaming } from './streaming.mjs';
+import { sourceService } from './src/server/sources/source-service.mjs';
+import { parseTrackRef } from './src/shared/sources/source-spec.mjs';
+import { createStreaming } from './src/server/sources/streaming.mjs';
 
-import { createBuiltinSearch } from './music-search.mjs';
-import { createExplore } from './explore.mjs';
-import { createRemote } from './remote-library.mjs';
+import { createBuiltinSearch } from './src/server/sources/music-search.mjs';
+import { createExplore } from './src/server/sources/explore.mjs';
+import { createRemote } from './src/server/sync/remote-library.mjs';
 const musicSearch = createBuiltinSearch();
 const explore = createExplore(importList);
 const remote = createRemote();
-import { createBackups } from './backups.mjs';
+import { createBackups } from './src/server/storage/backups.mjs';
 import http from 'node:http';
 
 import fs from 'node:fs';
@@ -49,9 +49,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { parseFile } from 'music-metadata';
-import { createMedia } from './media.mjs';
-import { createCatalog, quality, readMetadata } from './catalog.mjs';
-import { displayTags } from './music-text.mjs';
+import { createMedia } from './src/server/library/media.mjs';
+import { createCatalog, quality, readMetadata } from './src/server/library/catalog.mjs';
+import { displayTags } from './src/shared/library/music-text.mjs';
 
 const base = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(base, '..', 'Music');
@@ -170,8 +170,8 @@ function send(res, obj, status = 200) {
   });
   res.end(JSON.stringify(obj));
 }
-import { scheduler, safeMessage } from './work-control.ts';
-import { libraryIndex } from './library-index.mjs';
+import { scheduler, safeMessage } from './src/shared/work-control.ts';
+import { libraryIndex } from './src/server/library/library-index.mjs';
 const work = scheduler();
 const library = new Map();
 const index = libraryIndex(library, (e) => media.view(e));
@@ -379,8 +379,8 @@ const media = createMedia({
   root,
   sourceLyrics: sources.lyrics,
 });
-import { transferService } from './lan-sync.mjs';
-import { duet } from './duet.mjs';
+import { transferService } from './src/server/sync/lan-sync.mjs';
+import { duet } from './src/server/sync/duet.mjs';
 const bridge = duet({
   state,
   get,

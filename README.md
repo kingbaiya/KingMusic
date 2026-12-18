@@ -5,7 +5,22 @@ KingMusic 是一个个人音乐库和播放器。网页版在本机运行，Wind
 - 管理本地歌曲、歌单、收藏和播放队列，支持手动刷新曲库。
 - 显示同步歌词和逐字歌词，可在播放时切换来源。
 - 搜索多个音乐平台，按需连接网易云音乐。在线播放、下载和账号功能受平台授权、地区和接口可用性影响。
-- 通过临时配对同步两端曲库。配对步骤和传输范围见[使用与打包说明](PACKAGING.md)。
+- 通过临时配对同步两端曲库。配对步骤和传输范围见[使用与打包说明](docs/PACKAGING.md)。
+
+## 下载 · v0.4.0 预览版
+
+| 平台 | 下载 | 使用方式 |
+| --- | --- | --- |
+| Windows x64 安装版 | [下载安装程序 EXE](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/KingMusic-Setup-x64.exe) | 适合日常使用，按向导安装 |
+| Windows x64 便携版 | [下载便携包 ZIP](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/KingMusic-Windows-x64.zip) | 完整解压到可写目录，运行 `KingMusic.exe` |
+| Android 8.0 及以上 | [下载 APK](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/KingMusic-Android.apk) | 在手机上打开安装，已有同签名版本可直接覆盖 |
+| 本机网页版 | [下载源码 ZIP](https://github.com/kingbaiya/KingMusic/archive/refs/tags/v0.4.0.zip) | 按下方说明安装依赖并启动本机服务 |
+
+[版本说明与全部文件](https://github.com/kingbaiya/KingMusic/releases/tag/v0.4.0) · [SHA-256 校验清单](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/SHA256SUMS.txt) · [所有版本](https://github.com/kingbaiya/KingMusic/releases)
+
+仓库为私有。请先在下载设备的浏览器中登录有访问权限的 GitHub 账号。若链接显示 404，请检查登录账号和仓库权限。
+
+Windows 需要 .NET Framework 4.6.2 或更高版本及 Microsoft Edge WebView2 运行时。预览版未做 Windows 代码签名。安装版与便携版各自使用独立曲库，请勿覆盖开发目录。包内不包含个人音乐、账号和数据库。
 
 ## 从源码启动网页版
 
@@ -21,9 +36,25 @@ npm.cmd start
 
 在浏览器打开 [KingMusic](http://127.0.0.1:17322)。点击「导入音乐」，或把歌曲和同名的 LRC 歌词放进曲库后点击「刷新曲库」。在终端按 Ctrl+C 停止服务。
 
-首次启动会创建曲库和仓库内的 `data` 目录。仓库不含个人歌曲、数据库、平台凭据或安装包。请在本机配置账号，勿将配置文件、签名密钥或个人备份提交到 Git。
+首次启动会创建曲库和仓库内的 `data` 目录。源码压缩包不含个人歌曲、数据库、平台凭据或安装包。请在本机配置账号，勿将配置文件、签名密钥或个人备份提交到 Git。
 
 如果提示端口被占用，请先检查是否已有 KingMusic 后台在运行。也可在启动前执行 `$env:KING_PORT = '17325'`，再用该端口访问本机服务。
+
+## 项目结构
+
+| 路径 | 内容 |
+| --- | --- |
+| [src/client](src/client) | React 界面和浏览器逻辑，入口为 `main.jsx` |
+| [src/server](src/server) | 本机服务、曲库、账号、音源和同步 |
+| [src/shared](src/shared) | 前后端共用的播放规则、曲库逻辑与类型 |
+| [public](public) | 网页静态资源与构建输出 |
+| [tests](tests) | 按功能分类的回归测试与测试辅助代码 |
+| [scripts](scripts) | 构建、归档和浏览器检查脚本 |
+| [desktop](desktop) · [android](android) | Windows 桌面端和 Android 客户端 |
+| [vendor](vendor) | 引入的第三方源码与许可 |
+| [docs](docs) | [架构](docs/ARCHITECTURE.md)、[打包](docs/PACKAGING.md)和[开发计划](docs/PLAN.md) |
+
+根目录保留 Windows 快捷命令和三个运行入口。`server.mjs` 直接启动本机服务，`start.mjs` 负责开发环境的启动和守护，`desktop-host.mjs` 供便携版桌面程序使用。
 
 ## 开发和打包
 
@@ -32,7 +63,7 @@ npm.cmd run typecheck
 npm.cmd test
 ```
 
-修改前端源码后重新执行 `npm.cmd run build` 并刷新网页。仓库中的 Windows 快捷启动脚本和桌面打包流程还需要在根目录放置 `node.exe`。详见[构建与检查](PACKAGING.md#构建与检查)和[架构说明](ARCHITECTURE.md)。
+修改前端源码后重新执行 `npm.cmd run build` 并刷新网页。仓库中的 Windows 快捷启动脚本和桌面打包流程还需要在根目录放置 `node.exe`。详见[构建与检查](docs/PACKAGING.md#构建与检查)和[架构说明](docs/ARCHITECTURE.md)。
 
 ## 许可
 

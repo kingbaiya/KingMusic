@@ -2,7 +2,7 @@ param([Parameter(Mandatory=$true)][string]$Tools,[switch]$Pack)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $out='release\Windows'
-New-Item -ItemType Directory -Force -Path $out | Out-Null
+New-Item -ItemType Directory -Force -Path $out,'package-build' | Out-Null
 $web="$Tools\web"
 Copy-Item "$web\lib\net462\Microsoft.Web.WebView2.Core.dll","$web\lib\net462\Microsoft.Web.WebView2.WinForms.dll","$web\runtimes\win-x64\native\WebView2Loader.dll","$web\LICENSE.txt","$web\NOTICE.txt" -Destination $out
 Copy-Item "$Tools\naudio\lib\net35\NAudio.dll",desktop\NAudio-LICENSE.txt -Destination $out
@@ -24,14 +24,24 @@ $project=Join-Path $stage 'Project'
 New-Item -ItemType Directory -Path $project,"$stage\Music","$project\public\chunks" -Force|Out-Null
 Copy-Item "$out\*" -Destination $stage
 New-Item -ItemType File "$stage\portable.flag"|Out-Null
-Copy-Item node.exe,package.json,package-lock.json,lx-guest.js,work-control.ts,LICENSE,OPEN_SOURCE.md -Destination $project
-Get-ChildItem -File -Filter *.mjs | Where-Object Name -NotMatch 'test\.mjs|^compose\.mjs$|^browser-check\.mjs$|^qa-|\.tmp\.|\.local\.|\.secret\.' | Copy-Item -Destination $project
+# Ship the runtime entry points and their modules. The UI is bundled in public.
+Copy-Item node.exe,package.json,package-lock.json,LICENSE,OPEN_SOURCE.md,server.mjs,start.mjs,desktop-host.mjs -Destination $project
+foreach ($folder in 'src\server','src\shared') {
+  Get-ChildItem -LiteralPath $folder -File -Recurse |
+    Where-Object { $_.Extension -in '.mjs','.js','.ts' -and $_.Name -notmatch '\.(test|tmp|local|secret)\.' } |
+    ForEach-Object {
+      $relative = [IO.Path]::GetRelativePath((Get-Location).Path, $_.FullName)
+      $target = Join-Path $project $relative
+      New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+      Copy-Item -LiteralPath $_.FullName -Destination $target
+    }
+}
 Copy-Item vendor -Recurse -Destination $project
 New-Item -ItemType Directory "$project\node_modules"|Out-Null
 Get-ChildItem node_modules -Force | Where-Object Name -NotIn '.cache','typescript','.package-lock.json' | Copy-Item -Recurse -Destination "$project\node_modules"
 Copy-Item desktop\README.txt -Destination $stage
 Get-ChildItem public -File | Where-Object Name -in "index.html","app.js","style.css","ui.css","explore.css","icon.svg","hero.png" | Copy-Item -Destination "$project\public"
-$chunks= .\node.exe --input-type=module -e "import {buildClient} from './build.mjs';for(const k of Object.keys((await buildClient({write:false})).metafile.outputs))if(k.startsWith('public/chunks/')) console.log(k)"
+$chunks= .\node.exe --input-type=module -e "import {buildClient} from './scripts/build.mjs';for(const k of Object.keys((await buildClient({write:false})).metafile.outputs))if(k.startsWith('public/chunks/')) console.log(k)"
 if($LASTEXITCODE){throw 'client'}
 foreach($item in $chunks){Copy-Item $item -Destination "$project\public\chunks"}
 if(Test-Path "$project\data"){throw 'private data'}

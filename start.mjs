@@ -1,4 +1,4 @@
-import { supervise } from './supervisor.mjs';
+import { supervise } from './src/server/supervisor.mjs';
 import { spawn } from 'node:child_process';
 const url = 'http://127.0.0.1:17322/';
 function openBrowser() {

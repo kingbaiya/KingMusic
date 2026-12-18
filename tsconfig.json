@@ -9,6 +9,6 @@
     "types": []
   },
   "include": [
-    "work-control.ts"
+    "src/**/*.ts"
   ]
 }

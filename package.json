@@ -54,9 +54,9 @@
   "license": "AGPL-3.0-only",
   "private": true,
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node scripts/build.mjs",
     "typecheck": "node node_modules/typescript/bin/tsc",
-    "test": "node --test --test-isolation=none \"*.test.mjs\"",
+    "test": "node --test --test-isolation=none \"tests/**/*.test.mjs\"",
     "start": "node server.mjs"
   },
   "devDependencies": {
