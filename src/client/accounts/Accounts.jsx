@@ -1,3 +1,4 @@
+import { NativeLogin } from './NativeLogin.jsx';
 import {
   invalidateProfile,
   memberProfile,
@@ -197,10 +198,11 @@ export function Accounts({ request, own, play, openImport, shelf }) {
     };
   }, [state.netease, busy]);
 
+  const [nativeProfile, setNative] = useState(null);
   const n = state.netease,
     b = !!busy;
   const signedIn = access.can('logout', 'netease');
-  const disconnect = '退出网易云登录';
+  const disconnect = '退出官方工具登录';
   const waiting = busy === 'status';
   return (
     <LazyMotion features={domAnimation}>
@@ -222,105 +224,111 @@ export function Accounts({ request, own, play, openImport, shelf }) {
               title="网易云音乐"
               icon={Disc3}
               tone="#ff8589"
-              label={labels[n] || '待检查'}
-              connected={signedIn}
+              label={nativeProfile ? '应用内已登录' : labels[n] || '待检查'}
+              connected={signedIn || !!nativeProfile}
               disabled={b && !waiting}
             />
           </TabsList>
           <AccountContent id="netease">
-            {signedIn ? (
-              <>
-                <div className="accountRow">
-                  <strong>我的音乐</strong>
-                  <small>网易云官方工具</small>
-                </div>
-                <MemberPanel revision={revision} />
-                <AccountShelf
-                  {...{ platform: 'netease', request, own, play, ...shelf }}
-                />
-                <div className="accountGrid">
-                  {shortcuts
-                    .filter(([op]) => access.can(op, 'netease'))
-                    .map(([op, label, Glyph]) => (
-                      <button
-                        key={op}
-                        disabled={b}
-                        onClick={() => openImport({ op, tab: 1 })}
-                      >
-                        <Glyph size={18} />
-                        {label}
-                        <ChevronRight size={14} />
-                      </button>
-                    ))}
-                </div>
-              </>
-            ) : !n ? (
-              <p>
-                {waiting
-                  ? '正在读取账号状态…'
-                  : '暂时无法确认账号状态，请重新检查登录。'}
-              </p>
-            ) : n === 'unavailable' ? (
-              <p>没有找到网易云官方工具，请检查项目依赖。</p>
-            ) : (
-              <>
-                <strong>
-                  <QrCode size={18} />
-                  网易云扫码登录
-                </strong>
-                {n === 'authorizing' ? (
-                  <p>
-                    请切换至「KingMusic - NetEase Music」窗口，用网易云音乐 App
-                    扫码。完成后回到此页会重新检查登录。
-                  </p>
-                ) : n === 'unconfigured' ? (
-                  <p>
-                    先在{' '}
-                    <Link href="https://developer.music.163.com/st/developer/apply/account?type=INDIVIDUAL">
-                      网易云音乐开放平台
-                    </Link>{' '}
-                    申请 App ID
-                    和私钥，在官方工具窗口填写后扫码。凭据由官方工具保存在本机。
-                  </p>
-                ) : (
-                  <p>
-                    在弹出的 Windows 窗口中，用网易云音乐 App 扫码完成登录。
-                  </p>
-                )}
-                {access.can('configure', 'netease') && (
-                  <div className="accountActions">
-                    {access.can('login', 'netease') && (
-                      <button
-                        className="primary"
-                        disabled={b}
-                        onClick={() => run('netease', { action: 'login' })}
-                      >
-                        打开扫码窗口
-                      </button>
-                    )}
-                    <button
-                      className={n === 'unconfigured' ? 'primary' : 'soft'}
-                      disabled={b}
-                      onClick={() => run('netease', { action: 'configure' })}
-                    >
-                      {n === 'unconfigured' ? '配置并扫码登录' : '重新配置'}
-                    </button>
+            <NativeLogin profile={nativeProfile} update={setNative} />
+            <details open={signedIn || undefined}>
+              <summary style={{ cursor: 'pointer', padding: '12px 0' }}>
+                官方工具 · 歌单和推荐（单独登录）
+              </summary>
+              {signedIn ? (
+                <>
+                  <div className="accountRow">
+                    <strong>我的音乐</strong>
+                    <small>网易云官方工具</small>
                   </div>
-                )}
-                <details
-                  className="loginHelp"
-                  key={n}
-                  open={n === 'authorizing'}
-                >
-                  <summary>没有看到窗口？</summary>
-                  <p>
-                    按 Alt + Tab
-                    查找授权窗口，或在项目根目录中双击以下文件。只需在一个窗口中完成配置。
-                  </p>
-                  <code>NetEase Login.cmd</code>
-                </details>
-              </>
-            )}
+                  {!nativeProfile && <MemberPanel revision={revision} />}
+                  <AccountShelf
+                    {...{ platform: 'netease', request, own, play, ...shelf }}
+                  />
+                  <div className="accountGrid">
+                    {shortcuts
+                      .filter(([op]) => access.can(op, 'netease'))
+                      .map(([op, label, Glyph]) => (
+                        <button
+                          key={op}
+                          disabled={b}
+                          onClick={() => openImport({ op, tab: 1 })}
+                        >
+                          <Glyph size={18} />
+                          {label}
+                          <ChevronRight size={14} />
+                        </button>
+                      ))}
+                  </div>
+                </>
+              ) : !n ? (
+                <p>
+                  {waiting
+                    ? '正在读取账号状态…'
+                    : '暂时无法确认账号状态，请重新检查登录。'}
+                </p>
+              ) : n === 'unavailable' ? (
+                <p>没有找到网易云官方工具，请检查项目依赖。</p>
+              ) : (
+                <>
+                  <strong>
+                    <QrCode size={18} />
+                    网易云扫码登录
+                  </strong>
+                  {n === 'authorizing' ? (
+                    <p>
+                      请切换至「KingMusic - NetEase Music」窗口，用网易云音乐
+                      App 扫码。完成后回到此页会重新检查登录。
+                    </p>
+                  ) : n === 'unconfigured' ? (
+                    <p>
+                      先在{' '}
+                      <Link href="https://developer.music.163.com/st/developer/apply/account?type=INDIVIDUAL">
+                        网易云音乐开放平台
+                      </Link>{' '}
+                      申请 App ID
+                      和私钥，在官方工具窗口填写后扫码。凭据由官方工具保存在本机。
+                    </p>
+                  ) : (
+                    <p>
+                      在弹出的 Windows 窗口中，用网易云音乐 App 扫码完成登录。
+                    </p>
+                  )}
+                  {access.can('configure', 'netease') && (
+                    <div className="accountActions">
+                      {access.can('login', 'netease') && (
+                        <button
+                          className="primary"
+                          disabled={b}
+                          onClick={() => run('netease', { action: 'login' })}
+                        >
+                          打开扫码窗口
+                        </button>
+                      )}
+                      <button
+                        className={n === 'unconfigured' ? 'primary' : 'soft'}
+                        disabled={b}
+                        onClick={() => run('netease', { action: 'configure' })}
+                      >
+                        {n === 'unconfigured' ? '配置并扫码登录' : '重新配置'}
+                      </button>
+                    </div>
+                  )}
+                  <details
+                    className="loginHelp"
+                    key={n}
+                    open={n === 'authorizing'}
+                  >
+                    <summary>没有看到窗口？</summary>
+                    <p>
+                      按 Alt + Tab
+                      查找授权窗口，或在项目根目录中双击以下文件。只需在一个窗口中完成配置。
+                    </p>
+                    <code>NetEase Login.cmd</code>
+                  </details>
+                </>
+              )}
+            </details>
           </AccountContent>
         </Tabs>
         {busy && !waiting && (

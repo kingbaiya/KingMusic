@@ -21,11 +21,11 @@ import java.util.regex.*;
 import org.json.*;
 
 public class Studio extends Activity {
-  final int ink = 0xff10151e,
-      card = 0xff1a2833,
-      mint = 0xff62e5c0,
-      white = 0xfff0f7ff,
-      muted = 0xffa0b4c2;
+  final int ink = Skin.BG,
+      card = Skin.CARD,
+      mint = Skin.MINT,
+      white = Skin.WHITE,
+      muted = Skin.MUTED;
   String page;
   LinearLayout root, body;
   ScrollView scroll;
@@ -73,10 +73,9 @@ public class Studio extends Activity {
   TextView btn(String s, Runnable a) {
     TextView t = label(s, 15, mint);
     t.setPadding(px(13), px(12), px(13), px(12));
-    GradientDrawable d = new GradientDrawable();
-    d.setColor(card);
-    d.setCornerRadius(px(14));
-    t.setBackground(d);
+    Skin.surface(t, card, 14, Skin.EDGE);
+    t.setMinHeight(px(44));
+    t.setGravity(Gravity.CENTER_VERTICAL);
     t.setOnClickListener(v -> a.run());
     t.setFocusable(true);
     return t;
@@ -135,7 +134,7 @@ public class Studio extends Activity {
     prefs = Sound.prefs(this);
     root = new LinearLayout(this);
     root.setOrientation(1);
-    root.setBackgroundColor(ink);
+    root.setBackground(Skin.backdrop());
     root.setPadding(px(18), px(10), px(18), px(10));
     if (Build.VERSION.SDK_INT >= 30) {
       getWindow().setDecorFitsSystemWindows(false);
@@ -168,10 +167,10 @@ public class Studio extends Activity {
     page = name == null ? "发现" : name;
     body.removeAllViews();
     scroll.scrollTo(0, 0);
-    root.setBackgroundColor(ink);
+    root.setBackground(Skin.backdrop());
     LinearLayout top = row();
-    top.addView(btn("‹ 返回", this::finish));
-    TextView t = label("   " + page, 22, white);
+    top.addView(Skin.key(this, R.drawable.ic_chevronleft, "返回", this::finish), px(44), px(44));
+    TextView t = label(page, 21, white);
     t.setTypeface(Typeface.DEFAULT_BOLD);
     top.addView(t);
     switch (page) {
@@ -201,7 +200,118 @@ public class Studio extends Activity {
     }
   }
 
+  int loginRev;
+
+  void account(LinearLayout view, String op, String ticket) {
+    int origin = rev, seq = ++loginRev;
+    view.removeAllViews();
+    TextView status = label("正在连接网易云…", 14, muted);
+    view.addView(status);
+    if ("logout".equals(op)) {
+      Netease.clear();
+      Player p = Player.live;
+      if (p != null && p.accountPlayback) p.finishPlayback();
+    }
+    io.execute(
+        () -> {
+          try {
+            JSONObject result = Netease.call(this, op, ticket);
+            ui.post(
+                () -> {
+                  if (origin != rev || seq != loginRev) return;
+                  if (op.equals("status") && !result.has("profile") && Netease.saved(this)) {
+                    status.setText(result.optString("warning", "暂时无法恢复账号"));
+                    view.addView(btn("重试恢复", () -> account(view, "status", "")));
+                    view.addView(btn("清除本机登录", () -> account(view, "logout", "")));
+                    return;
+                  }
+                  if (result.has("image")) {
+                    try {
+                      byte[] bytes =
+                          android.util.Base64.decode(result.optString("image").split(",", 2)[1], 0);
+                      ImageView qr = new ImageView(this);
+                      qr.setImageBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.length));
+                      qr.setContentDescription("网易云登录二维码");
+                      view.addView(qr, -1, px(212));
+                      status.setText("请用网易云音乐 App 扫码，可截图后从相册识别");
+                      String key = result.optString("ticket");
+                      view.addView(btn("刷新二维码", () -> account(view, "start", "")));
+                      pollLogin(view, status, key, origin, seq);
+                    } catch (Exception e) {
+                      go(page);
+                    }
+                  } else if (result.has("error")) {
+                    status.setText(result.optString("error"));
+                    if (op.equals("logout"))
+                      view.addView(btn("重试退出", () -> account(view, "logout", "")));
+                    else view.addView(btn("重新获取二维码", () -> account(view, "start", "")));
+                  } else go(page);
+                });
+          } catch (Exception e) {
+            ui.post(
+                () -> {
+                  if (origin != rev || seq != loginRev) return;
+                  status.setText("账号服务无法连接，请重试");
+                  view.addView(btn("重试", () -> account(view, op, ticket)));
+                });
+          }
+        });
+  }
+
+  void pollLogin(LinearLayout view, TextView status, String key, int origin, int seq) {
+    ui.postDelayed(
+        () -> {
+          if (origin != rev || seq != loginRev) return;
+          io.execute(
+              () -> {
+                try {
+                  JSONObject result = Netease.call(this, "poll", key);
+                  ui.post(
+                      () -> {
+                        if (origin != rev || seq != loginRev) return;
+                        if (result.has("profile")) {
+                          go(page);
+                          return;
+                        }
+                        if (result.has("error")) {
+                          view.removeAllViews();
+                          view.addView(label(result.optString("error"), 14, muted));
+                          view.addView(btn("重新获取二维码", () -> account(view, "start", "")));
+                          return;
+                        }
+                        status.setText(result.optString("message") + " · 可截图后用网易云从相册识别");
+                        pollLogin(view, status, key, origin, seq);
+                      });
+                } catch (Exception e) {
+                  ui.post(
+                      () -> {
+                        if (origin == rev && seq == loginRev) status.setText("连接中断，请刷新二维码");
+                      });
+                }
+              });
+        },
+        2200);
+  }
+
   void settings() {
+    head("网易云音乐 · 应用内播放");
+    LinearLayout panel = new LinearLayout(this);
+    panel.setOrientation(LinearLayout.VERTICAL);
+    put(panel);
+    if (Netease.nickname != null) {
+      panel.addView(label(Netease.nickname + (Netease.member ? " · VIP" : " · 已登录"), 16, mint));
+      if (!TextUtils.isEmpty(Netease.warning)) {
+        panel.addView(label(Netease.warning, 14, muted));
+        panel.addView(btn("检查登录", () -> account(panel, "status", "")));
+      }
+      panel.addView(btn("退出播放账号", () -> account(panel, "logout", "")));
+      toggle("neteaseFirst", "优先使用网易云账号播放", true);
+    } else if (Netease.saved(this)) account(panel, "status", "");
+    else {
+      if (!TextUtils.isEmpty(Netease.warning)) panel.addView(label(Netease.warning, 14, muted));
+      panel.addView(btn("扫码登录网易云", () -> account(panel, "start", "")));
+    }
+    info("本机加密保存登录，退出播放账号时清除。播放权限以网易云单曲授权为准。");
     head("播放与音源");
     toggle("autoRoute", "无法解析时找同歌手、同名且时长相近的版本", true);
     for (int i = 0; i < 5; i++) toggle("use" + i, Online.NAMES[i], true);
@@ -307,8 +417,15 @@ public class Studio extends Activity {
       final int n = pos, i = Player.queue.get(pos);
       if (i >= Player.songs.size()) continue;
       LinearLayout r = row();
-      TextView title =
-          btn((Player.index == i ? "♫  " : "") + Player.songs.get(i).title, () -> play(i));
+      Skin.Cover thumb = new Skin.Cover(this, 10);
+      thumb.bind(Player.songs.get(i));
+      r.addView(thumb, px(41), px(41));
+      TextView title = btn(Player.songs.get(i).title, () -> play(i));
+      title.setTextColor(Player.index == i ? mint : white);
+      title.setMaxLines(1);
+      title.setEllipsize(TextUtils.TruncateAt.END);
+      title.setBackgroundColor(Color.TRANSPARENT);
+      if (i == Player.index) Skin.leading(title, R.drawable.ic_audiolines, mint, 16);
       r.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
       r.addView(btn("↑", () -> move(n, -1)));
       r.addView(btn("↓", () -> move(n, 1)));
@@ -532,11 +649,12 @@ public class Studio extends Activity {
       if (id.matches("[0-9]+") && !title.isEmpty())
         out.add(
             new Online.Item(
-                0,
-                id,
-                title,
-                Online.names(s.optJSONArray(s.has("artists") ? "artists" : "ar")),
-                s.optInt("duration", s.optInt("dt")) / 1000));
+                    0,
+                    id,
+                    title,
+                    Online.names(s.optJSONArray(s.has("artists") ? "artists" : "ar")),
+                    s.optInt("duration", s.optInt("dt")) / 1000)
+                .photo(s));
     }
     return out;
   }
@@ -813,7 +931,9 @@ public class Studio extends Activity {
     int stamp = rev;
     ImageView pic = new ImageView(this);
     pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
-    pic.setImageResource(R.drawable.logo);
+    pic.setClipToOutline(true);
+    pic.setBackground(Skin.panel(this, card, 22, 0));
+    pic.setImageDrawable(new Skin.Landscape(s.uri));
     int edge = Math.min(getResources().getDisplayMetrics().widthPixels - px(70), px(275));
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(edge, edge);
     lp.gravity = Gravity.CENTER;
@@ -838,8 +958,13 @@ public class Studio extends Activity {
                   }
                 });
         });
-    head(s.title);
-    info(s.detail());
+    TextView songName = label(s.title, 22, white);
+    songName.setTypeface(Typeface.DEFAULT_BOLD);
+    songName.setGravity(Gravity.CENTER);
+    put(songName);
+    TextView artist = label(s.detail(), 14, muted);
+    artist.setGravity(Gravity.CENTER);
+    put(artist);
     Spectrum bars = new Spectrum(this);
     body.addView(bars, -1, px(48));
     TextView line = label("", 21, white);
@@ -859,11 +984,31 @@ public class Studio extends Activity {
           }
         });
     LinearLayout controls = row();
-    for (String op : new String[] {"prev", "toggle", "next"})
-      chip(
-          controls,
-          op.equals("prev") ? "上一首" : op.equals("next") ? "下一首" : "播放/暂停",
-          () -> startForegroundService(new Intent(this, Player.class).setAction(op)));
+    controls.setGravity(Gravity.CENTER);
+    TextView prev =
+        Skin.key(
+            this,
+            R.drawable.ic_skipback,
+            "上一首",
+            () -> startForegroundService(new Intent(this, Player.class).setAction("prev")));
+    TextView center =
+        Skin.key(
+            this,
+            R.drawable.ic_play,
+            "播放",
+            () -> startForegroundService(new Intent(this, Player.class).setAction("toggle")));
+    Skin.surface(center, mint, 30, 0);
+    TextView next =
+        Skin.key(
+            this,
+            R.drawable.ic_skipforward,
+            "下一首",
+            () -> startForegroundService(new Intent(this, Player.class).setAction("next")));
+    controls.addView(prev, px(84), px(56));
+    controls.addView(center, px(56), px(56));
+    controls.addView(next, px(84), px(56));
+    seek.setThumbTintList(android.content.res.ColorStateList.valueOf(mint));
+    seek.setProgressTintList(android.content.res.ColorStateList.valueOf(mint));
     LinearLayout options = row();
     chip(options, "队列", () -> go("队列"));
     chip(options, "音效", () -> go("设置"));
@@ -905,6 +1050,17 @@ public class Studio extends Activity {
               return;
             }
             Player p = Player.live;
+            boolean playing = p != null && (p.want || p.playing);
+            if (center.getTag() == null || center.isSelected() != playing) {
+              center.setTag("control");
+              center.setSelected(playing);
+              Skin.glyph(
+                  center,
+                  playing ? R.drawable.ic_pause : R.drawable.ic_play,
+                  playing ? "暂停" : "播放",
+                  ink,
+                  25);
+            }
             int pos = p == null ? 0 : p.position();
             if (p != null && p.ready && !seek.isPressed()) {
               seek.setMax(p.duration());

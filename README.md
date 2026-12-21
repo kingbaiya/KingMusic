@@ -7,18 +7,18 @@ KingMusic 是一个个人音乐库和播放器。网页版在本机运行，Wind
 - 搜索多个音乐平台，按需连接网易云音乐。在线播放、下载和账号功能受平台授权、地区和接口可用性影响。
 - 通过临时配对同步两端曲库。配对步骤和传输范围见[使用与打包说明](docs/PACKAGING.md)。
 
-## 下载 · v0.4.0 正式版
+## 下载 · v0.4.3 预发布版
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows x64 安装版 | [下载安装程序 EXE](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/KingMusic-Setup-x64.exe) | 适合日常使用，按向导安装 |
-| Windows x64 便携版 | [下载便携包 ZIP](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/KingMusic-Windows-x64.zip) | 完整解压到可写目录，运行 `KingMusic.exe` |
-| Android 8.0 及以上 | [下载 APK](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/KingMusic-Android.apk) | 在手机上打开安装，已有同签名版本可直接覆盖 |
-| 本机网页版 | [下载源码 ZIP](https://github.com/kingbaiya/KingMusic/archive/refs/tags/v0.4.0.zip) | 按下方说明安装依赖并启动本机服务 |
+| Windows x64 安装版 | [下载安装程序 EXE](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.3/KingMusic-Setup-x64-0.4.3.exe) | 适合日常使用，按向导安装 |
+| Windows x64 便携版 | [下载便携包 ZIP](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.3/KingMusic-Windows-x64-0.4.3.zip) | 完整解压到可写目录，运行 `KingMusic.exe` |
+| Android 8.0 及以上 | [下载 APK](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.3/KingMusic-Android-0.4.3.apk) | 在手机上打开安装，已有同签名版本可直接覆盖 |
+| 本机网页版 | [下载源码 ZIP](https://github.com/kingbaiya/KingMusic/archive/refs/tags/v0.4.3.zip) | 按下方说明安装依赖并启动本机服务 |
 
-[版本说明与全部文件](https://github.com/kingbaiya/KingMusic/releases/tag/v0.4.0) · [SHA-256 校验清单](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/SHA256SUMS.txt) · [所有版本](https://github.com/kingbaiya/KingMusic/releases)
+[版本说明与全部文件](https://github.com/kingbaiya/KingMusic/releases/tag/v0.4.3) · [SHA-256 校验清单](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.3/SHA256SUMS-0.4.3.txt) · [所有版本](https://github.com/kingbaiya/KingMusic/releases)
 
-安装包可直接下载。v0.4.0 正式版沿用同版本预览版的安装文件，已安装该版本的用户无需重装。
+本版更新了安卓界面，加入双端网易云扫码播放和登录恢复。安卓真机及真实会员账号播放尚待验证。需要稳定版本可下载 [v0.4.0 正式版](https://github.com/kingbaiya/KingMusic/releases/tag/v0.4.0)。
 
 Windows 需要 .NET Framework 4.6.2 或更高版本及 Microsoft Edge WebView2 运行时。本版未做 Windows 代码签名。安装版与便携版各自使用独立曲库，请勿覆盖开发目录。包内不包含个人音乐、账号和数据库。
 
@@ -64,6 +64,12 @@ npm.cmd test
 ```
 
 修改前端源码后重新执行 `npm.cmd run build` 并刷新网页。仓库中的 Windows 快捷启动脚本和桌面打包流程还需要在根目录放置 `node.exe`。详见[构建与检查](docs/PACKAGING.md#构建与检查)和[架构说明](docs/ARCHITECTURE.md)。
+
+## 网易云应用内播放（0.4.3 预发布版）
+
+Windows 在「设置 → 平台账号 → 应用内播放」扫码，Android 在「设置 → 网易云音乐」扫码。手机可截图后从网易云音乐的扫一扫里选择图片。扫码时请核对授权提示，切勿分享二维码。两个设备首次分别扫码，重启时自动恢复。Windows 使用当前系统用户的 DPAPI，安卓使用 Android Keystore 保护本机登录。临时断网会保留凭据，平台授权过期后需重新扫码。点「退出播放账号」清除此设备的已保存登录。登录信息不随曲库同步。电脑原有官方工具登录独立用于歌单和推荐。
+
+选择网易云版本时优先按歌曲 ID 请求账号有权播放的完整音频。只有试听、单独付费未购买或地区受限时，不能保证播放该版本。此功能不提供会员下载。v0.4.0 正式版不含此功能。
 
 ## 许可
 

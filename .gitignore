@@ -22,4 +22,5 @@ credentials*
 *.token
 public/app.js
 public/chunks/
+src/server/netease-sdk.cjs
 *.tmp

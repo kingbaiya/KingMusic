@@ -2,12 +2,12 @@
 
 ## 获取安装包
 
-从 [GitHub Releases](https://github.com/kingbaiya/KingMusic/releases/tag/v0.4.0) 下载对应的 EXE、便携 ZIP 或 APK。下面的 `release/` 表示本地构建输出目录。直接下载的安装文件可以放在其他目录。
+从 [GitHub Releases](https://github.com/kingbaiya/KingMusic/releases/tag/v0.4.3) 下载对应的 EXE、便携 ZIP 或 APK。下面的 `release/` 表示本地构建输出目录。直接下载的安装文件可以放在其他目录。
 
-如要验证文件，在下载目录打开 PowerShell，运行以下命令，将输出中的 SHA-256 与同一版本的 [SHA256SUMS.txt](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.0/SHA256SUMS.txt) 逐项比较。只下载一个文件时，保留对应文件名即可。
+如要验证文件，在下载目录打开 PowerShell，运行以下命令，将输出中的 SHA-256 与同一版本的 [SHA256SUMS-0.4.3.txt](https://github.com/kingbaiya/KingMusic/releases/download/v0.4.3/SHA256SUMS-0.4.3.txt) 逐项比较。只下载一个文件时，保留对应文件名即可。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\KingMusic-Setup-x64.exe, .\KingMusic-Windows-x64.zip, .\KingMusic-Android.apk
+Get-FileHash -Algorithm SHA256 -LiteralPath .\KingMusic-Setup-x64-0.4.3.exe, .\KingMusic-Windows-x64-0.4.3.zip, .\KingMusic-Android-0.4.3.apk
 ```
 
 ## 在当前电脑使用
@@ -30,7 +30,23 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\KingMusic-Setup-x64.exe, .\KingMus
 
 便携版使用自己的 Music 和 Project/data，网页只监听本机 17323。局域网同步默认关闭，需单独开启。退出前请等下载完成。新包不包含原曲库、平台凭据、播放历史或已安装的平台客户端。浏览器配置位于当前 Windows 用户的 LocalAppData/KingMusic 目录中，按程序路径隔离。程序迁移后可能需要重新配置。再分发时请核对[第三方许可说明](../OPEN_SOURCE.md)。
 
+## 0.4.3 本地测试构建
+
+先运行 `npm ci` 和 `npm run build`，让构建脚本按白名单生成 `src/server/netease-sdk.cjs`。SDK 属于开发依赖。桌面构建和安装程序脚本都可追加 `-Version 0.4.3` 保留独立的测试包和校验文件。
+
+Android 使用 `./android/build.ps1 -Tools $tools -ApkName KingMusic-Android-0.4.3.apk`。首次构建下载并校验 nodejs-mobile、LLVM libc++ 和 Zig 编译器，缓存在 package-build。使用 JDK 头文件为 arm64-v8a、armeabi-v7a 和 x86_64 编译 JNI 桥接库。手机通过独立进程中的应用私有套接字调用同一套账号逻辑，无需连接电脑。已保存登录的手机会在启动时恢复账号。登录凭据保存在应用私有的免备份目录，密钥留在 Android Keystore。Windows 在项目的 data/private 内保存当前系统用户的 DPAPI 密文。发布和同步时排除这些目录。
+
 ## Android 安装与使用
+
+### Android 0.4.1 界面
+
+手机端使用首页、搜索、曲库、我的四个底部入口。首页展示网易云热歌榜和新歌推荐。电脑已配对并允许读取每日推荐时，推荐栏优先展示账号推荐。首次打开首页会请求公开榜单，读取在线封面时会连接对应图片服务。无法联网时可切到曲库播放本地歌曲。
+
+点底部播放条的封面或歌名进入歌词，点左上角收起。点右上角图标展开换源、匹配、下载、导入歌词等操作。点歌曲封面进入频谱播放页。点击「我的」可进入歌单、下载、听歌报告和音乐库管理，电脑传歌在首页和曲库的右上角。图标来自 Lucide，见 [图标许可](../android/LUCIDE-LICENSE.txt)。
+
+运行 `./android/build.ps1 -Tools $tools -ApkName KingMusic-Android-0.4.1.apk` 可输出带版本号的安装包。升级时请确认包名和签名一致，保留已有应用数据。
+
+### v0.4.0 安装与功能
 
 将 release/KingMusic-Android.apk 复制到 Android 8.0 及以上设备安装。点击导入，可以多选手机文件，通过系统文件授权保留歌曲引用。移动、删除文件或撤回授权后可能需要重新导入。本地搜索使用文件名，解码能力取决于设备。0.4.0 可用相同包名和预览证书直接覆盖安装。不要先卸载，以免清除手机数据。
 
@@ -39,7 +55,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\KingMusic-Setup-x64.exe, .\KingMus
 - 点播放栏的心形按钮收藏。点＋歌单后选择或创建歌单，点加入或移出。播放全部会切换到当前列表，单曲点播保留原有队列。曲目记录、歌单和歌词默认保存在手机应用数据中。
 - 歌词页可手动导入 LRC，支持 UTF-8、带 BOM 的 UTF-16 和 GB18030。点匹配歌词时，根据歌曲编号请求网易云或向 LRCLIB 发送歌名和歌手。本地自动提取要求文件名符合「歌手 - 歌名」。导入歌词会替换应用内已保存的同曲歌词，原文件不变。
 
-- 顶部可横向滑动进入发现、私人 FM、播放页、队列、下载、听歌报告、音乐库和设置。发现页可导入网易云公开歌单。下载页只尝试有明确下载权限的网易云免费标准音质。音乐库可读取标签、编辑应用显示信息、按完整文件哈希查重。未修改原文件。
+- 0.4.0 顶部可横向滑动进入发现、私人 FM、播放页、队列、下载、听歌报告、音乐库和设置。发现页可导入网易云公开歌单。下载页只尝试有明确下载权限的网易云免费标准音质。音乐库可读取标签、编辑应用显示信息、按完整文件哈希查重。未修改原文件。
 - 音频频谱使用当前播放器会话并按需请求录音权限。悬浮歌词需另行允许在其他应用上层显示。设备均衡器、锁屏和小组件受设备支持情况影响。
 
 APK 使用本机生成的预览密钥，存放于 data/signing，密码由当前 Windows 账户加密。请勿上传该目录。后续覆盖安装需要同一把密钥。APK 构建验证不包含安卓设备实测。

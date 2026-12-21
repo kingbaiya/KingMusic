@@ -81,7 +81,7 @@ public class Sync extends Activity {
 
   TextView button(String name, boolean primary, View.OnClickListener click) {
     TextView v = label(name, 14, primary ? DARK : WHITE);
-    v.setBackground(fill(primary ? MINT : SURFACE));
+    Skin.surface(v, primary ? Skin.MINT : Skin.CARD, 20, primary ? 0 : Skin.EDGE);
     v.setGravity(Gravity.CENTER);
     v.setTypeface(Typeface.DEFAULT_BOLD);
     v.setPadding(dp(12), 0, dp(12), 0);
@@ -117,7 +117,7 @@ public class Sync extends Activity {
     Player.load(this);
     prefs = getSharedPreferences("music", 0);
     LinearLayout root = box(false);
-    root.setBackgroundColor(DARK);
+    root.setBackground(Skin.backdrop());
     root.setPadding(dp(18), dp(14), dp(18), dp(14));
     if (Build.VERSION.SDK_INT >= 30) {
       getWindow().setDecorFitsSystemWindows(false);
@@ -137,7 +137,7 @@ public class Sync extends Activity {
     TextView heading = label("电脑传歌", 23, WHITE);
     heading.setTypeface(Typeface.DEFAULT_BOLD);
     add(top, heading, 0, -2, 1, 0);
-    add(top, button("返回曲库", false, v -> finish()), -2, 42, 0, 0);
+    add(top, Skin.key(this, R.drawable.ic_x, "返回", this::finish), 44, 44, 0, 0);
     add(root, top, -1, -2, 0, 0);
     info = label("", 14, GREY);
     info.setLineSpacing(dp(3), 1);

@@ -52,6 +52,7 @@ public class Player extends Service {
   int pendingSeek;
   boolean retried;
   String attempted;
+  boolean accountPlayback;
 
   int adjacent(int dir) {
     if (dir == 1 && Sound.prefs(this).getInt("playMode", 0) == 1 && queue.size() > 1) {
@@ -219,10 +220,21 @@ public class Player extends Service {
         () -> {
           if (token != generation) return;
           try {
-            String url = Sound.playURL(this, song.remote, token);
+            int version = Netease.epoch;
+            String account =
+                Netease.prefer(this, song.remote) ? Netease.resolve(this, song.remote) : null;
+            if (token != generation) return;
+            String url = account != null ? account : Sound.playURL(this, song.remote, token);
             handler.post(
                 () -> {
-                  if (token == generation) prepare(url);
+                  if (token == generation) {
+                    if (account != null && version != Netease.epoch) {
+                      failed();
+                      return;
+                    }
+                    accountPlayback = account != null;
+                    prepare(url);
+                  }
                 });
           } catch (Exception e) {
             handler.post(
@@ -417,6 +429,7 @@ public class Player extends Service {
 
   void release() {
     sound.clear();
+    accountPlayback = false;
     generation++;
     if (media != null) media.release();
     media = null;

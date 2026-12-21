@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Tools,[string]$Stage)
+param([Parameter(Mandatory=$true)][string]$Tools,[string]$Stage,[ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string]$Version)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 if(!$Stage){$Stage=(Get-ChildItem package-build -Directory -Filter 'win-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName}
@@ -12,8 +12,14 @@ $rows=foreach($file in $files){
 $dirs=Get-ChildItem -LiteralPath $Stage -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending
 $rows+=foreach($dir in $dirs){'RMDir "$INSTDIR\'+$dir.FullName.Substring($Stage.Length+1).Replace('$','$$')+'"'}
 [IO.File]::WriteAllLines((Join-Path (Get-Location) 'package-build\remove-program.nsh'),[string[]]$rows,[Text.UTF8Encoding]::new($true))
-& "$Tools\nsis\makensis.exe" /V2 /INPUTCHARSET UTF8 "/DStage=$Stage" desktop\Setup.nsi
+$options=@("/DStage=$Stage")
+if($Version){$options+="/DVersion=$Version"}
+& "$Tools\nsis\makensis.exe" /V2 /INPUTCHARSET UTF8 @options desktop\Setup.nsi
 if($LASTEXITCODE){throw 'installer'}
+if($Version){
+  Get-FileHash "release\KingMusic-*-$Version.*" | Where-Object Path -Match '\.(exe|zip|apk)$' | ForEach-Object { "$($_.Hash)  $([IO.Path]::GetFileName($_.Path))" } | Set-Content "release\SHA256SUMS-$Version.txt" -Encoding Ascii
+  return
+}
 Set-Content 'release\version.txt' '0.4.0' -Encoding Ascii
 Get-FileHash release\*.zip,release\*.apk,release\*.exe | ForEach-Object { "$($_.Hash)  $([IO.Path]::GetFileName($_.Path))" } | Set-Content release\SHA256SUMS.txt -Encoding Ascii
 Get-Item release\*.zip,release\*.apk,release\*.exe | Select-Object Name,Length

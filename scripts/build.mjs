@@ -36,4 +36,7 @@ export function buildClient({ write = true } = {}) {
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  await buildClient();
+  await Promise.all([
+    buildClient(),
+    import('./build-netease.mjs').then((m) => m.buildNetease()),
+  ]);

@@ -22,6 +22,32 @@ final class Online {
       seconds = d;
     }
 
+    String picture = "";
+
+    Item photo(JSONObject row) {
+      JSONObject album = row.optJSONObject("album");
+      if (album == null) album = row.optJSONObject("al");
+      String url = album == null ? "" : album.optString("picUrl");
+      if (url.isEmpty())
+        url = row.optString("cover", row.optString("picUrl", row.optString("Image")));
+      if (url.isEmpty() && source == 1 && row.optString("albummid").matches("[A-Za-z0-9]{5,40}"))
+        url =
+            "https://y.gtimg.cn/music/photo_new/T002R300x300M000"
+                + row.optString("albummid")
+                + ".jpg";
+      if (url.length() > 1500) return this;
+      try {
+        url =
+            checked(
+                url.replace("{size}", "400"),
+                "p[0-9]+\\.music\\.126\\.net|y\\.gtimg\\.cn|imge\\.kugou\\.com|d\\.musicapp\\.migu\\.cn");
+        picture =
+            url.contains("music.126.net/") && !url.contains("?") ? url + "?param=400y400" : url;
+      } catch (Exception ignored) {
+      }
+      return this;
+    }
+
     String key() {
       return "km:" + source + ":" + id;
     }
@@ -198,7 +224,7 @@ final class Online {
           && !id.equals("null")
           && !t.isEmpty()
           && !artist.isEmpty()
-          && ids.add(id)) out.add(new Item(source, id, t, artist, d));
+          && ids.add(id)) out.add(new Item(source, id, t, artist, d).photo(x));
     }
     return out;
   }

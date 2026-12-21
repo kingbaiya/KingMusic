@@ -1,3 +1,6 @@
+import { createSession } from './src/server/netease-session.mjs';
+import { windowsVault } from './src/server/storage/windows-vault.mjs';
+let localNetease;
 import {
   migrate,
   startGuard,
@@ -803,6 +806,18 @@ async function handle(req, res) {
   if (post && route === '/theme-cover') {
     const b = await readJSON(req, 2048);
     return send(res, await disk.load('cover', b, () => coverSample(b)));
+  }
+  if (post && route === '/netease-session') {
+    res.setHeader('Cache-Control','no-store');
+    const body=await readJSON(req,2048);
+    try {
+      const sdk = (await import('./src/server/netease-sdk.cjs')).default;
+      localNetease ??= createSession(sdk, windowsVault(data));
+      const result=await localNetease(body);
+      return send(res,result,result.error ? (result.expired ? 401 : 422) : 200);
+    } catch {
+      return send(res,{error:'网易云账号服务暂不可用'},503);
+    }
   }
   if (post && route === '/account-player') {
     const body = await readJSON(req, 2048);

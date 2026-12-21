@@ -150,7 +150,8 @@ export function Discovery({
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        if (!(await memberProfile())?.member || ctrl.signal.aborted) return;
+        const profile=await memberProfile();
+        if (profile?.native || !profile?.member || ctrl.signal.aborted) return;
         const { ids } = await request(
           '/account-player',
           { op: 'discover', term },

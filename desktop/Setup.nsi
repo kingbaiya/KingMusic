@@ -1,7 +1,12 @@
 Unicode True
 !include "MUI2.nsh"
+!ifdef Version
+Name "KingMusic ${Version}"
+OutFile "..\release\KingMusic-Setup-x64-${Version}.exe"
+!else
 Name "KingMusic 0.4"
 OutFile "..\release\KingMusic-Setup-x64.exe"
+!endif
 InstallDir "$LOCALAPPDATA\Programs\KingMusic"
 InstallDirRegKey HKCU "Software\KingMusic" "Install"
 RequestExecutionLevel user

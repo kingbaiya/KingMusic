@@ -1,4 +1,7 @@
-# KingMusic 项目许可与第三方声明
+# KingMusic 第三方软件说明
+
+Android 使用 [nodejs-mobile](https://github.com/digidem/nodejs-mobile-react-native) 的 @comapeo/nodejs-mobile-react-native 18.20.4-2 预编译库，搭配 React Android 0.78.2 包中的 LLVM libc++ 运行库。许可见 vendor/mobile-runtime。Node 18 和上游接口的维护状态会影响后续兼容性。登录仅适用于本机个人使用。
+
 
 ## 项目许可
 
@@ -41,7 +44,7 @@ KingMusic 中由项目权利人有权授权的原创代码采用 **GNU Affero Ge
 - [SPlayer-Next 平台账号组件](https://github.com/SPlayer-Dev/SPlayer-Next/blob/dev/src/components/settings/custom/PlatformAccount.vue) 提供了图标、状态、操作分组及退出确认的布局参考。KingMusic 没有导入它的 Vue 或 Electron 源码。
 - [Steve-xmh 的歌词项目](https://github.com/Steve-xmh/applemusic-like-lyrics) 与现用 AMLL 同属这一系列。本机使用 amll-dev 发布的 React 和 Core 包，避免重复安装。AMLL 的许可按对应版本的包声明核对。
 - Meting 的平台列表未包含咪咕，部分接口使用 HTTP。这次采用本地封面地址生成，保留原有五平台搜索和播放方式。Meting 不会拿到用户的账号信息。
-- [网易云增强 API](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) 默认分支已声明停止维护，仓库已归档。保留 @music163/ncm-cli 授权。
+- [网易云增强 API](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) 的 npm 包已标记停止维护。本地播放固定使用 @neteasecloudmusicapienhanced/api 4.42.0（MIT），仅编译扫码、账号验证、播放公钥和单曲地址相关方法。构建时去除解锁、代理脚本、环境账号和日志，公钥只存内存。官方工具 @music163/ncm-cli 继续用于歌单、推荐与兼容播放。
 - [qq-music-download](https://github.com/tooplick/qq-music-download) 在本次核对时 GitHub API 返回 404，未取得该仓库源码，也未从镜像安装。QQ 音乐保留官方 API Key 授权。密钥只保存在当前本机服务进程内，重启后需要重新填写。
 
 ## 沉浸播放
@@ -93,7 +96,7 @@ AMLL 版本以安装包声明的 AGPL-3.0-only 为准。公开分发或提供网
 
 ## Music Together 的搜索、播放和发现功能
 
-- KingMusic 于 2026 年 12 月 15 日适配了 [Yueby/music-together 的服务模块](https://github.com/Yueby/music-together/tree/910fd2a1012dbd6fa34231dd1269fa31631214ee/packages/server/src/services)。vendor/music-together 保留上游 AGPL-3.0 许可文件和源文件标记。将 tencentAuthService 的公开目录请求签名、streamUrlLifetime 的地址时效检查、trackFallbackService 的时长与相似度评分、kugouLyricService 的 KRC 解码抽取为独立 JavaScript 模块，限制 KRC 解压大小。没有迁移账号登录、房间或聊天服务。对外部署或发布前请复核所有上游的许可条件和对应源码提供方式。
+- KingMusic 于 2026 年 12 月 15 日适配了 [Yueby/music-together 的服务模块](https://github.com/Yueby/music-together/tree/910fd2a1012dbd6fa34231dd1269fa31631214ee/packages/server/src/services)。vendor/music-together 保留上游 AGPL-3.0 许可文件和源文件标记。将 tencentAuthService 的公开目录请求签名、streamUrlLifetime 的地址时效检查、trackFallbackService 的时长与相似度评分、kugouLyricService 的 KRC 解码抽取为独立 JavaScript 模块，限制 KRC 解压大小。2026 年 12 月 18 日进一步移植 neteaseAuthService 和 neteasePlayback，沿用扫码、权限验证、音频探测与过期检查。每台设备独立扫码，不共享账号或房间。对外部署或发布前请复核所有上游的许可条件和对应源码提供方式。
 - 目录、歌手、发现、逐字歌词与分档音质参考了 catalogSearch、musicProvider、artistService、discoverService、ttmlService 和 streamUrlResolver。KingMusic 仍由本地服务对接各平台。QQ 的完整歌曲搜索使用匿名目录，首页失败时可显示联想结果，歌手页按歌手编号过滤相关歌曲。只有来源允许且支持多档的版本会尝试降档。歌曲条目不代表可以播放或下载。
 - 歌词解析新增 @applemusic-like-lyrics/ttml 1.0.1（AGPL-3.0-only）和 @xmldom/xmldom 0.9.12（MIT），复用 lyric-kit。启用逐字歌词后，打开在线歌词时会向 amlldb.bikonoo.com、网易云或酷狗发送对应歌曲编号或哈希。设置中可以关闭。本地音乐通过同目录同名 .ttml、.yrc、.krc 文件读取逐字歌词，不向这些接口发送本地曲目。无逐字数据时沿用普通歌词。
 - 发现页的雷达歌单来自网易云公开歌单。每日个性歌单将网易云账号每日推荐中的歌手名用于网易云歌单检索，热门专辑按网易云热歌榜排名和入榜曲目计算。收藏歌手保存在当前浏览器。第七阶段的多人听歌、聊天、设备遥控暂缓。

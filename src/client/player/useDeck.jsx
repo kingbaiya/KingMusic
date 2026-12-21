@@ -3,7 +3,7 @@ import { healthStore, noteIssue, issue } from '../../shared/playback/playback-he
 import { useStore } from 'zustand';
 import { highQuality } from '../../shared/sources/routing-strategy.mjs';
 import { continuity } from '../../shared/playback/continuity.mjs';
-import { preferMember, memberProfile, openMember } from '../accounts/member-client.mjs';
+import { preferMember, memberProfile, openNative, openMember } from '../accounts/member-client.mjs';
 import { timer as createJournal } from '../state/journal.mjs';
 import { bindings, recovery } from '../state/bindings.mjs';
 import { settings, migrateEQ } from '../../shared/playback/engine-options.mjs';
@@ -416,12 +416,11 @@ export function useDeck({
     disrupted: () => monitor.interrupt(),
     wantsMember: preferMember,
     member: async (opts) => {
-      if (
-        !opts.track.accountChoice &&
-        (!preferMember() || !(await memberProfile())?.member)
-      )
-        return;
-      if (opts.valid()) return openMember(opts);
+      if (!opts.track.accountChoice && !preferMember()) return;
+      const profile=await memberProfile();
+      if (!opts.valid()) return;
+      if (profile?.native) return openNative(opts);
+      if (opts.track.accountChoice || profile?.member) return openMember(opts);
     },
     state: (value) => {
       if (!value) {

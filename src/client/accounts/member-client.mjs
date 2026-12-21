@@ -24,8 +24,12 @@ export function invalidateProfile() {
 export async function memberProfile(refresh = false) {
   if (refresh || !cached || Date.now() > until) {
     until = Date.now() + 60000;
-    cached = send({ op: 'profile', refresh })
-      .then((r) => r.profile)
+    cached = sessionRequest({ op: 'status' })
+      .catch(() => null)
+      .then(
+        (r) =>
+          r?.profile || send({ op: 'profile', refresh }).then((r) => r.profile),
+      )
       .catch(() => null);
   }
   const value = await cached;
@@ -41,8 +45,118 @@ export async function preferForSearch(group) {
     group.items.find((i) => i.key === 'netease' && !i.via),
   );
   if (!t || !preferMember()) return null;
-  return (await memberProfile())?.member ? t : null;
+  const profile = await memberProfile();
+  return profile?.native || profile?.member ? t : null;
 }
+export const sessionRequest = (body, signal) =>
+  request('/netease-session', body, signal);
+const changed = 'km.netease.changed';
+const events = new EventTarget();
+function notify() {
+  invalidateProfile();
+  events.dispatchEvent(new Event('change'));
+}
+globalThis.addEventListener?.('storage', (e) => {
+  if (e.key === changed) notify();
+});
+export function sessionChanged() {
+  notify();
+  localStorage.setItem(changed, crypto.randomUUID());
+}
+
+export async function openNative(
+  { track, from, volume, valid, ended, failed, signal },
+  call = sessionRequest,
+  AudioType = Audio,
+) {
+  const stop = () => {
+    close();
+    if (valid()) failed(true, position);
+  };
+  let audio,
+    disposed = false,
+    position = from;
+  function close() {
+    if (disposed) return;
+    disposed = true;
+    events.removeEventListener('change', stop);
+    signal.removeEventListener('abort', close);
+    if (audio) {
+      position = audio.currentTime;
+      audio.onended = audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+  }
+  events.addEventListener('change', stop);
+  signal.addEventListener('abort', close, { once: true });
+  try {
+    const { url } = await call(
+      { op: 'play', id: String(track.sourceId) },
+      signal,
+    );
+    if (disposed || !valid() || signal.aborted) {
+      close();
+      return;
+    }
+    audio = new AudioType();
+    audio.volume = volume;
+    audio.src = url;
+    if (from > 0) audio.currentTime = from;
+    let timer;
+    try {
+      await Promise.race([
+        audio.play(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Error()), 15000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (disposed || !valid()) {
+      close();
+      return;
+    }
+    audio.onended = ended;
+    audio.onerror = () => failed(false, audio.currentTime);
+    return {
+      close,
+      get duration() {
+        return Number.isFinite(audio.duration)
+          ? audio.duration
+          : track.duration;
+      },
+      get currentTime() {
+        return audio.currentTime;
+      },
+      set currentTime(t) {
+        audio.currentTime = t;
+      },
+      set volume(v) {
+        audio.volume = v;
+      },
+      get paused() {
+        return audio.paused;
+      },
+      hold(pause) {
+        if (!disposed) {
+          if (pause) audio.pause();
+          else
+            audio.play().catch(() => {
+              if (!disposed) failed(true, audio.currentTime);
+            });
+        }
+      },
+    };
+  } catch (e) {
+    close();
+    if (e.status === 401) invalidateProfile();
+    throw Error(e.status ? e.message : '网易云音频未能播放，请重试');
+  }
+}
+
 // Keep signed playback out of HTML media URLs, downloads and browser storage.
 export async function openMember({
   track,

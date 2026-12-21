@@ -1,7 +1,8 @@
-param([Parameter(Mandatory=$true)][string]$Tools,[switch]$Pack)
+param([Parameter(Mandatory=$true)][string]$Tools,[switch]$Pack,[ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string]$Version)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
-$out='release\Windows'
+$out=if($Version){"release\Windows-$Version"}else{'release\Windows'}
+$zip=if($Version){"release\KingMusic-Windows-x64-$Version.zip"}else{'release\KingMusic-Windows-x64.zip'}
 New-Item -ItemType Directory -Force -Path $out,'package-build' | Out-Null
 $web="$Tools\web"
 Copy-Item "$web\lib\net462\Microsoft.Web.WebView2.Core.dll","$web\lib\net462\Microsoft.Web.WebView2.WinForms.dll","$web\runtimes\win-x64\native\WebView2Loader.dll","$web\LICENSE.txt","$web\NOTICE.txt" -Destination $out
@@ -28,7 +29,7 @@ New-Item -ItemType File "$stage\portable.flag"|Out-Null
 Copy-Item node.exe,package.json,package-lock.json,LICENSE,OPEN_SOURCE.md,server.mjs,start.mjs,desktop-host.mjs -Destination $project
 foreach ($folder in 'src\server','src\shared') {
   Get-ChildItem -LiteralPath $folder -File -Recurse |
-    Where-Object { $_.Extension -in '.mjs','.js','.ts' -and $_.Name -notmatch '\.(test|tmp|local|secret)\.' } |
+    Where-Object { $_.Extension -in '.mjs','.js','.ts','.cjs' -and $_.Name -notmatch '\.(test|tmp|local|secret)\.' } |
     ForEach-Object {
       $relative = [IO.Path]::GetRelativePath((Get-Location).Path, $_.FullName)
       $target = Join-Path $project $relative
@@ -38,14 +39,26 @@ foreach ($folder in 'src\server','src\shared') {
 }
 Copy-Item vendor -Recurse -Destination $project
 New-Item -ItemType Directory "$project\node_modules"|Out-Null
-Get-ChildItem node_modules -Force | Where-Object Name -NotIn '.cache','typescript','.package-lock.json' | Copy-Item -Recurse -Destination "$project\node_modules"
+# Only copy production packages. The NetEase SDK is already bundled with the allowed methods.
+$runtime = .\node.exe -e "for(const [dir,pkg] of Object.entries(require('./package-lock.json').packages))if(/^node_modules\/(?:@[^/]+\/)?[^/]+$/.test(dir) && !pkg.dev)console.log(dir)"
+if($LASTEXITCODE){throw 'runtime manifest'}
+foreach ($item in $runtime){
+  if(!(Test-Path -LiteralPath $item)){continue}
+  $target=Join-Path $project $item
+  New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+  Copy-Item -LiteralPath $item -Recurse -Destination $target
+}
 Copy-Item desktop\README.txt -Destination $stage
 Get-ChildItem public -File | Where-Object Name -in "index.html","app.js","style.css","ui.css","explore.css","icon.svg","hero.png" | Copy-Item -Destination "$project\public"
 $chunks= .\node.exe --input-type=module -e "import {buildClient} from './scripts/build.mjs';for(const k of Object.keys((await buildClient({write:false})).metafile.outputs))if(k.startsWith('public/chunks/')) console.log(k)"
 if($LASTEXITCODE){throw 'client'}
 foreach($item in $chunks){Copy-Item $item -Destination "$project\public\chunks"}
 if(Test-Path "$project\data"){throw 'private data'}
-tar.exe -a -cf release\KingMusic-Windows-x64.zip --exclude=*.log --exclude=*.p12 --exclude=*.key --exclude=*.sqlite --exclude=*.db --exclude=.env -C $stage .
+tar.exe -a -cf $zip --exclude=*.log --exclude=*.p12 --exclude=*.key --exclude=*.sqlite --exclude=*.db --exclude=.env -C $stage .
 if($LASTEXITCODE){throw 'zip'}
 Write-Output $stage
-& "$PSScriptRoot\setup.ps1" -Tools $Tools -Stage $stage
+if($Version){
+  & "$PSScriptRoot\setup.ps1" -Tools $Tools -Stage $stage -Version $Version
+}else{
+  & "$PSScriptRoot\setup.ps1" -Tools $Tools -Stage $stage
+}
